@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+
+<html lang="ky">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AutoRent | Premium Car Rental</title>
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+
+:root{--bg:#080b12;--card:#141a26;--text:white;--gold:#d8ad62;--muted:#a5a9b3}
+
+body{background:var(--bg);color:var(--text);transition:.3s}
+
+body.light{--bg:#f1f3f7;--card:white;--text:#151923;--muted:#606775}
+
+header{position:sticky;top:0;z-index:100;background:#080b12;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+
+.logo{font-size:27px;font-weight:900;color:var(--gold)}
+
+nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+
+nav a{color:white;text-decoration:none;font-size:14px}
+
+button{cursor:pointer;border:none}
+
+.gold-btn{background:linear-gradient(135deg,#f2d18c,#b17b35);color:#17120a;padding:12px 20px;border-radius:8px;font-weight:bold}
+
+.small-btn{background:#30394b;color:white;padding:11px;border-radius:7px}
+
+.hero{min-height:600px;padding:100px 8%;display:flex;align-items:center;background:linear-gradient(90deg,#000e,#0005),url("https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=2000&q=90") center/cover}
+
+.hero-content{max-width:650px}
+
+.hero h1{font-size:clamp(40px,6vw,75px);margin-bottom:25px}
+
+.hero h1 span{color:var(--gold)}
+
+.hero p{color:#ddd;font-size:18px;line-height:1.7;margin-bottom:30px}
+
+.section{padding:75px 7%}
+
+.section-title{font-size:35px;margin-bottom:12px}
+
+.subtitle{color:var(--muted);margin-bottom:30px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:30px 7%}
+
+.stat,.feature{background:var(--card);padding:25px;border-radius:15px;text-align:center;border:1px solid #303542}
+
+.stat h2{color:var(--gold);font-size:32px}
+
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+
+input,select{padding:13px;border-radius:8px;border:1px solid #444b5a;background:var(--card);color:var(--text);outline:none}
+
+.filters input{flex:1;min-width:180px}
+
+.car-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
+
+.car{background:var(--card);border:1px solid #303542;border-radius:16px;overflow:hidden;transition:.3s}
+
+.car:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 15px 40px #0006}
+
+.car img{width:100%;height:220px;object-fit:cover}
+
+.car-info{padding:20px}
+
+.car-info h3{font-size:21px;margin-bottom:10px}
+
+.car-info p{color:var(--muted);margin:8px 0;font-size:14px}
+
+.price{color:var(--gold);font-size:23px;font-weight:bold;margin:15px 0}
+
+.car-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.car-buttons button{padding:11px;border-radius:7px}
+
+.book-btn{background:var(--gold);color:#17120a;font-weight:bold}
+
+.heart{background:#492b35;color:white}
+
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+.feature{cursor:pointer;transition:.3s;text-align:left}
+
+.feature:hover{transform:translateY(-8px);border-color:var(--gold)}
+
+.feature h3{color:var(--gold);margin-bottom:12px}
+
+.feature p{color:var(--muted);line-height:1.6}
+
+.feature button{margin-top:18px}
+
+.contact{background:linear-gradient(135deg,#171c28,#090c13);text-align:center;padding:70px 20px}
+
+.contact h2{font-size:36px;margin-bottom:15px}
+
+.contact p{color:#bbb;margin-bottom:25px}
+
+footer{padding:30px;text-align:center;color:var(--muted);border-top:1px solid #303542}
+
+.modal{display:none;position:fixed;inset:0;z-index:500;background:#000d;justify-content:center;align-items:center;padding:15px}
+
+.modal-box{background:#171d2a;color:white;padding:30px;border-radius:15px;width:100%;max-width:450px;max-height:90vh;overflow-y:auto}
+
+.modal-box h2{margin-bottom:20px;color:var(--gold)}
+
+.modal-box input,.modal-box select{width:100%;margin-bottom:13px;background:#0c111b;color:white}
+
+.modal-box button{width:100%;margin-top:10px}
+
+.close{float:right;font-size:25px;background:none;color:white;width:auto!important}
+
+.admin-area{display:none;padding:30px;background:var(--card);margin:30px 7%;border-radius:15px}
+
+.admin-area h2{color:var(--gold);margin-bottom:15px}
+
+.admin-area p{margin:10px 0}
+
+#compareList{margin-top:20px;color:var(--muted)}
+
+#toast{position:fixed;bottom:25px;right:25px;background:var(--gold);color:black;padding:15px 22px;border-radius:9px;display:none;z-index:900}
+
+#detailsModal img{width:100%;height:230px;object-fit:cover;border-radius:12px;margin-bottom:15px}
+
+#detailsModal p{margin:12px 0;color:#ccc;line-height:1.6}
+
+@media(max-width:900px){.car-grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:600px){header{justify-content:center}nav{justify-content:center}.hero{min-height:500px;padding:70px 6%}.car-grid,.features,.stats{grid-template-columns:1fr}.section{padding:50px 5%}.section-title{font-size:28px}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">AutoRent.</div>
+
+<nav>
+
+<a href="#home">Башкы бет</a>
+
+<a href="#cars">Унаалар</a>
+
+<a href="#services">Кызматтар</a>
+
+<a href="#contact">Байланыш</a>
+
+<button class="gold-btn" onclick="openLogin()">Кирүү</button>
+
+<button class="small-btn" onclick="toggleTheme()">☀️</button>
+
+</nav>
+
+</header>
+
+<section class="hero" id="home">
+
+<div class="hero-content">
+
+<h1>Сапарыңды <span>биз менен</span> башта!</h1>
+
+<p>AutoRent — ыңгайлуу, коопсуз жана ишенимдүү унаа ижара кызматы. Өзүңө ылайыктуу унааны танда жана сапарыңдан ырахат ал.</p>
+
+<a href="#cars"><button class="gold-btn">Унааларды көрүү →</button></a>
+
+</div>
+
+</section>
+
+<section class="stats">
+
+<div class="stat"><h2>40+</h2><p>Унаалар</p></div>
+
+<div class="stat"><h2>24/7</h2><p>Колдоо кызматы</p></div>
+
+<div class="stat"><h2>100%</h2><p>Ыңгайлуулук</p></div>
+
+<div class="stat"><h2>5★</h2><p>Сапаттуу тейлөө</p></div>
+
+</section>
+
+<section class="section" id="cars">
+
+<h2 class="section-title">Биздин унаалар</h2>
+
+<p class="subtitle">Өзүңө жаккан унааны танда. Баалар бир күндүк ижара үчүн.</p>
+
+<div class="filters">
+
+<input id="search" placeholder="Унааны издөө..." oninput="showCars()">
+
+<select id="brand" onchange="showCars()">
+
+<option value="all">Бардык маркалар</option>
+
+<option>Toyota</option><option>Mercedes</option><option>BMW</option>
+
+<option>Lexus</option><option>Hyundai</option><option>Kia</option>
+
+<option>Audi</option><option>Honda</option>
+
+</select>
+
+<select id="sort" onchange="showCars()">
+
+<option value="default">Сорттоо</option>
+
+<option value="cheap">Арзандан кымбатка</option>
+
+<option value="expensive">Кымбаттан арзанга</option>
+
+</select>
+
+<button class="small-btn" onclick="showFavorites()">❤️ Жактыргандар</button>
+
+</div>
+
+<div class="car-grid" id="carGrid"></div>
+
+<h3 style="margin-top:35px">⚖️ Унааларды салыштыруу</h3>
+
+<div id="compareList">Азырынча унаа тандала элек.</div>
+
+</section>
+
+<section class="section" id="services">
+
+<h2 class="section-title">Эмне үчүн AutoRent?</h2>
+
+<p class="subtitle">Биздин артыкчылыктар</p>
+
+<div class="features">
+
+<div class="feature" onclick="goCars()">
+
+<h3>🚘 Кеңири тандоо</h3>
+
+<p>Ар кандай маркадагы жана класстагы унаалар.</p>
+
+<button class="gold-btn">Унааларды көрүү →</button>
+
+</div>
+
+<div class="feature" onclick="goCars()">
+
+<h3>⚡ Тез брондоо</h3>
+
+<p>Унааны онлайн тандап, тез брондоо мүмкүнчүлүгү.</p>
+
+<button class="gold-btn">Брондоо →</button>
+
+</div>
+
+<div class="feature" onclick="goContact()">
+
+<h3>💎 Премиум тейлөө</h3>
+
+<p>Кардарларга сапаттуу жана ыңгайлуу кызмат.</p>
+
+<button class="gold-btn">Маалымат алуу →</button>
+
+</div>
+
+<div class="feature" onclick="goCars()">
+
+<h3>💰 Ыңгайлуу баалар</h3>
+
+<p>Бюджетиңе ылайык унааны танда.</p>
+
+<button class="gold-btn">Бааларды көрүү →</button>
+
+</div>
+
+<div class="feature" onclick="goContact()">
+
+<h3>📞 Байланыш</h3>
+
+<p>Суроолоруң болсо, биз менен байланыш.</p>
+
+<button class="gold-btn">Байланыш →</button>
+
+</div>
+
+<div class="feature" onclick="goContact()">
+
+<h3>🔐 Коопсуздук</h3>
+
+<p>Ижара шарттары жана брондоо боюнча маалымат.</p>
+
+<button class="gold-btn">Сурап билүү →</button>
+
+</div>
+
+</div>
+
+</section>
+
+<section class="contact" id="contact">
+
+<h2>Биз менен байланыш</h2>
+
+<p>Унаа тандоого жардам керекпи? Бизге чал!</p>
+
+<h2 style="color:#d8ad62">0226265479</h2>
+
+<br>
+
+<a href="tel:0226265479"><button class="gold-btn">📞 Чалуу</button></a>
+
+<a href="https://wa.me/996226265479" target="_blank"><button class="gold-btn">WhatsApp</button></a>
+
+</section>
+
+<div class="admin-area" id="admin">
+
+<h2>Администратор панели</h2>
+
+<p>Брондоолордун саны: <b id="bookingCount">0</b></p>
+
+<div id="bookingList"></div>
+
+<button class="gold-btn" onclick="logout()">Чыгуу</button>
+
+</div>
+
+<footer>
+
+<div class="logo">AutoRent.</div>
+
+<p>© 2026 AutoRent. Бардык укуктар корголгон.</p>
+
+<p>Ишенимдүү сапар — AutoRent менен!</p>
+
+</footer>
+
+<div class="modal" id="bookingModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('bookingModal')">×</button>
+
+<h2>Унааны брондоо</h2>
+
+<form onsubmit="makeBooking(event)">
+
+<input id="carName" readonly placeholder="Унаа">
+
+<input id="customerName" required placeholder="Атыңыз">
+
+<input id="customerPhone" required type="tel" placeholder="Телефон номери">
+
+<label>Башталган күнү</label>
+
+<input type="date" id="startDate" required>
+
+<label>Канча күнгө?</label>
+
+<input type="number" id="days" min="1" value="1" required oninput="calculatePrice()">
+
+<p id="totalPrice" style="color:#d8ad62;margin:10px 0">Жалпы баа: 0 сом</p>
+
+<button class="gold-btn" type="submit">Брондоо</button>
+
+</form>
+
+</div>
+
+</div>
+
+<div class="modal" id="detailsModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('detailsModal')">×</button>
+
+<h2>Унаа жөнүндө маалымат</h2>
+
+<img id="detailImage">
+
+<h3 id="detailName"></h3>
+
+<p id="detailYear"></p>
+
+<p id="detailBrand"></p>
+
+<h2 id="detailPrice"></h2>
+
+<p>Бул унааны ижарага алуу үчүн брондоо баскычын басыңыз же менеджерден маалымат алыңыз.</p>
+
+<button class="gold-btn" id="detailBook">🚘 Азыр брондоо</button>
+
+<button class="gold-btn" id="detailAsk">💬 WhatsApp аркылуу суроо</button>
+
+</div>
+
+</div>
+
+<div class="modal" id="loginModal">
+
+<div class="modal-box">
+
+<button class="close" onclick="closeModal('loginModal')">×</button>
+
+<h2>Системага кирүү</h2>
+
+<input id="loginUser" placeholder="Логин">
+
+<input id="loginPass" type="password" placeholder="Сыр сөз">
+
+<button class="gold-btn" onclick="login()">Кирүү</button>
+
+<p style="margin-top:15px;color:#aaa">Администратор үчүн логин: admin</p>
+
+</div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+const imageList=[
+
+"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80",
+
+"https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?auto=format&fit=crop&w=900&q=80"
+
+];
+
+const models=[
+
+["Toyota","Camry",2022,4500],["Toyota","Land Cruiser",2023,12000],
+
+["Toyota","RAV4",2022,6500],["Toyota","Prius",2021,3500],
+
+["Toyota","Avalon",2022,6000],["Mercedes","E-Class",2023,10000],
+
+["Mercedes","S-Class",2022,18000],["Mercedes","C-Class",2021,7500],
+
+["Mercedes","GLE",2023,14000],["Mercedes","GLS",2023,17000],
+
+["BMW","BMW 5 Series",2022,11000],["BMW","BMW 7 Series",2023,18000],
+
+["BMW","BMW X5",2022,13000],["BMW","BMW X6",2023,15000],
+
+["BMW","BMW 3 Series",2021,7500],["Lexus","LX 570",2021,15000],
+
+["Lexus","LX 600",2023,20000],["Lexus","RX 350",2022,11000],
+
+["Lexus","ES 350",2021,8000],["Lexus","GX 460",2022,12000],
+
+["Hyundai","Sonata",2022,5000],["Hyundai","Tucson",2023,6500],
+
+["Hyundai","Elantra",2022,4000],["Hyundai","Santa Fe",2023,8000],
+
+["Hyundai","Palisade",2023,10000],["Kia","K5",2022,5000],
+
+["Kia","Sportage",2023,6500],["Kia","Sorento",2022,7500],
+
+["Kia","K8",2023,8000],["Kia","Carnival",2022,8500],
+
+["Audi","A6",2022,11000],["Audi","A8",2023,16000],
+
+["Audi","Q5",2022,9500],["Audi","Q7",2023,13000],
+
+["Audi","Q8",2023,15000],["Honda","Accord",2022,5500],
+
+["Honda","Civic",2022,4000],["Honda","CR-V",2023,7000],
+
+["Honda","Pilot",2022,8500],["Honda","Fit",2021,3000]
+
+];
+
+const cars=models.map((m,i)=>({
+
+id:i+1,brand:m[0],model:m[1],year:m[2],price:m[3],
+
+image:imageList[i%imageList.length]
+
+}));
+
+let favorites=JSON.parse(localStorage.getItem("favorites")||"[]");
+
+let comparisons=[];
+
+let selectedCar=null;
+
+let favoritesMode=false;
+
+function showCars(){
+
+const grid=document.getElementById("carGrid");
+
+const search=document.getElementById("search").value.toLowerCase();
+
+const brand=document.getElementById("brand").value;
+
+const sort=document.getElementById("sort").value;
+
+let list=cars.filter(car=>{
+
+const text=(car.brand+" "+car.model).toLowerCase();
+
+return text.includes(search)&&
+
+(brand==="all"||car.brand===brand)&&
+
+(!favoritesMode||favorites.includes(car.id));
+
+});
+
+if(sort==="cheap")list.sort((a,b)=>a.price-b.price);
+
+if(sort==="expensive")list.sort((a,b)=>b.price-a.price);
+
+grid.innerHTML="";
+
+if(!list.length){
+
+grid.innerHTML="<p>Унаа табылган жок.</p>";
+
+return;
+
+}
+
+list.forEach(car=>{
+
+const liked=favorites.includes(car.id);
+
+grid.innerHTML+=`
+
+<div class="car">
+
+<img src="${car.image}" alt="${car.brand} ${car.model}">
+
+<div class="car-info">
+
+<h3>${car.brand} ${car.model}</h3>
+
+<p>📅 Чыккан жылы: ${car.year}</p>
+
+<p>🚘 Маркасы: ${car.brand}</p>
+
+<div class="price">${car.price.toLocaleString()} сом / күн</div>
+
+<div class="car-buttons">
+
+<button class="book-btn" onclick="openBooking(${car.id})">🚘 Брондоо</button>
+
+<button class="small-btn" onclick="openDetails(${car.id})">Толук маалымат</button>
+
+<button class="small-btn" onclick="askCar(${car.id})">💬 Сурап билүү</button>
+
+<button class="heart" onclick="toggleFavorite(${car.id})">${liked?"❤️":"🤍"}</button>
+
+<button class="small-btn" onclick="compareCar(${car.id})">⚖️ Салыштыруу</button>
+
+</div>
+
+</div>
+
+</div>`;
+
+});
+
+}
+
+function openDetails(id){
+
+const car=cars.find(c=>c.id===id);
+
+document.getElementById("detailImage").src=car.image;
+
+document.getElementById("detailName").innerText=car.brand+" "+car.model;
+
+document.getElementById("detailYear").innerText="Чыккан жылы: "+car.year;
+
+document.getElementById("detailBrand").innerText="Маркасы: "+car.brand;
+
+document.getElementById("detailPrice").innerText=car.price.toLocaleString()+" сом / күн";
+
+document.getElementById("detailsModal").style.display="flex";
+
+document.getElementById("detailBook").onclick=()=>{
+
+closeModal("detailsModal");
+
+openBooking(id);
+
+};
+
+document.getElementById("detailAsk").onclick=()=>askCar(id);
+
+}
+
+function askCar(id){
+
+const car=cars.find(c=>c.id===id);
+
+const message=`Саламатсызбы! ${car.brand} ${car.model} (${car.year}) унаасы жөнүндө маалымат алгым келет. Ижара баасы: ${car.price} сом/күн. Бул унаа бошпу?`;
+
+window.open("https://wa.me/996226265479?text="+encodeURIComponent(message),"_blank");
+
+}
+
+function toggleFavorite(id){
+
+if(favorites.includes(id)){
+
+favorites=favorites.filter(x=>x!==id);
+
+notify("Жактыргандардан өчүрүлдү");
+
+}else{
+
+favorites.push(id);
+
+notify("Жактыргандарга кошулду ❤️");
+
+}
+
+localStorage.setItem("favorites",JSON.stringify(favorites));
+
+showCars();
+
+}
+
+function showFavorites(){
+
+favoritesMode=!favoritesMode;
+
+showCars();
+
+notify(favoritesMode?"Жактырган унааларың":"Бардык унаалар");
+
+}
+
+function compareCar(id){
+
+if(comparisons.includes(id)){notify("Бул унаа салыштырууда бар");return;}
+
+if(comparisons.length>=3){notify("Эң көп 3 унаа салыштырууга болот");return;}
+
+comparisons.push(id);
+
+const list=comparisons.map(id=>{
+
+const car=cars.find(c=>c.id===id);
+
+return `${car.brand} ${car.model} — ${car.price} сом/күн`;
+
+});
+
+document.getElementById("compareList").innerHTML=list.join("<br>")+
+
+'<br><br><button class="gold-btn" onclick="clearCompare()">Тазалоо</button>';
+
+notify("Салыштырууга кошулду");
+
+}
+
+function clearCompare(){
+
+comparisons=[];
+
+document.getElementById("compareList").innerHTML="Азырынча унаа тандала элек.";
+
+}
+
+function openBooking(id){
+
+selectedCar=cars.find(c=>c.id===id);
+
+document.getElementById("carName").value=selectedCar.brand+" "+selectedCar.model;
+
+document.getElementById("bookingModal").style.display="flex";
+
+document.getElementById("startDate").min=new Date().toISOString().split("T")[0];
+
+calculatePrice();
+
+}
+
+function calculatePrice(){
+
+if(!selectedCar)return;
+
+const days=Math.max(1,Number(document.getElementById("days").value)||1);
+
+document.getElementById("totalPrice").innerText="Жалпы баа: "+(days*selectedCar.price).toLocaleString()+" сом";
+
+}
+
+function makeBooking(event){
+
+event.preventDefault();
+
+if(!selectedCar)return;
+
+const booking={
+
+car:selectedCar.brand+" "+selectedCar.model,
+
+name:document.getElementById("customerName").value,
+
+phone:document.getElementById("customerPhone").value,
+
+date:document.getElementById("startDate").value,
+
+days:Number(document.getElementById("days").value),
+
+total:Number(document.getElementById("days").value)*selectedCar.price
+
+};
+
+let bookings=JSON.parse(localStorage.getItem("bookings")||"[]");
+
+bookings.push(booking);
+
+localStorage.setItem("bookings",JSON.stringify(bookings));
+
+closeModal("bookingModal");
+
+notify("Брондоо кабыл алынды!");
+
+const message=`Саламатсызбы! Мен ${booking.car} унаасын брондогум келет.
+
+Атым: ${booking.name}
+
+Телефон: ${booking.phone}
+
+Күнү: ${booking.date}
+
+Мөөнөтү: ${booking.days} күн
+
+Болжолдуу баасы: ${booking.total} сом`;
+
+window.open("https://wa.me/996226265479?text="+encodeURIComponent(message),"_blank");
+
+event.target.reset();
+
+updateAdmin();
+
+}
+
+function openLogin(){
+
+document.getElementById("loginModal").style.display="flex";
+
+}
+
+function login(){
+
+const user=document.getElementById("loginUser").value;
+
+const pass=document.getElementById("loginPass").value;
+
+if(user==="admin"&&pass==="20102010"){
+
+closeModal("loginModal");
+
+document.getElementById("admin").style.display="block";
+
+updateAdmin();
+
+document.getElementById("admin").scrollIntoView({behavior:"smooth"});
+
+notify("Администратор катары кирдиңиз");
+
+}else{
+
+notify("Логин же сыр сөз туура эмес!");
+
+}
+
+}
+
+function updateAdmin(){
+
+const bookings=JSON.parse(localStorage.getItem("bookings")||"[]");
+
+document.getElementById("bookingCount").innerText=bookings.length;
+
+document.getElementById("bookingList").innerHTML=bookings.length?
+
+bookings.map((b,i)=>`
+
+<p>${i+1}. ${b.name} — ${b.car}<br>
+
+Телефон: ${b.phone}<br>
+
+Күнү: ${b.date}<br>
+
+Мөөнөтү: ${b.days} күн<br>
+
+Баасы: ${b.total} сом</p><hr>`).join(""):
+
+"<p>Азырынча брондоо жок.</p>";
+
+}
+
+function logout(){
+
+document.getElementById("admin").style.display="none";
+
+notify("Системадан чыктыңыз");
+
+}
+
+function toggleTheme(){
+
+document.body.classList.toggle("light");
+
+}
+
+function closeModal(id){
+
+document.getElementById(id).style.display="none";
+
+}
+
+function notify(message){
+
+const toast=document.getElementById("toast");
+
+toast.innerText=message;
+
+toast.style.display="block";
+
+setTimeout(()=>toast.style.display="none",2500);
+
+}
+
+function goCars(){
+
+document.getElementById("cars").scrollIntoView({behavior:"smooth"});
+
+}
+
+function goContact(){
+
+document.getElementById("contact").scrollIntoView({behavior:"smooth"});
+
+}   
+showCars();
+updateAdmin();
+</script>
+</body>
+</html>
